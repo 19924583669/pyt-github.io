@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>居中显示的照片墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+        
+        .description {
+            color: #b8c2cc;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .photo-wall-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .photo-wall {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 1200px;
+        }
+        
+        .photo-item {
+            position: relative;
+            width: 200px;
+            height: 280px;
+            perspective: 1000px;
+            flex-shrink: 0;
+        }
+        
+        .photo-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .photo-item:hover .photo-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .photo-front, .photo-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .photo-front {
+            background-color: #0d1b2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .photo-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-back {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            color: white;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .photo-back h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .photo-back p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .photo-reflect {
+            position: absolute;
+            bottom: -35%;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.2), transparent);
+            transform: scaleY(-1);
+            opacity: 0.7;
+            filter: blur(2px);
+            transition: all 0.4s ease;
+            border-radius: 12px;
+        }
+        
+        .photo-item:hover .photo-reflect {
+            opacity: 0.9;
+            bottom: -40%;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 800px;
+            margin-top: 2rem;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 1rem;
+            color: #ff8e8e;
+        }
+        
+        .instructions p {
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .photo-wall {
+                max-width: 900px;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .photo-wall {
+                max-width: 700px;
+            }
+            
+            .photo-item {
+                width: 180px;
+                height: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .photo-wall {
+                max-width: 600px;
+            }
+            
+            .photo-item {
+                width: 160px;
+                height: 230px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .photo-wall {
+                max-width: 400px;
+            }
+            
+            .photo-item {
+                width: 150px;
+                height: 220px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .photo-wall {
+                max-width: 300px;
+            }
+            
+            .photo-item {
+                width: 130px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+</head>
+<body>
+    <header>
+        <h1>关于照片墙</h1>
+        <p class="description">鼠标悬停查看照片翻转效果，背面显示详细信息</p>
+    </header>
+    
+    <div class="photo-wall-container">
+        <div class="photo-wall">
+            <!-- 照片项 -->
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/9.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>优雅瞬间</h3>
+                        <p>捕捉生活中的美好时刻，记录真实的自我表达。</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/7.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>白鹿</h3>
+                        <p>展现最自信的一面，让每个角度都散发魅力。</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/6.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>五哈凯</h3>
+                        <p>谁动王俊凯在五哈有多抽象，但人还是帅帅的</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/5.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>卷毛小凯</h3>
+                        <p>慵懒的小凯宝宝好喜欢</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/4.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>海边风景</h3>
+                        <p>好像去看看大海！</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/3.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>情感瞬间</h3>
+                        <p>捕捉那些充满情感和故事的特殊时刻。</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/2.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>艺术视角</h3>
+                        <p>通过创意构图展现摄影的艺术性。</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+            
+            <div class="photo-item">
+                <div class="photo-inner">
+                    <div class="photo-front">
+                        <img src="../photo/1.jpg" alt="Portrait">
+                    </div>
+                    <div class="photo-back">
+                        <h3>录歌凯</h3>
+                        <p>当年这张照片真的让人激动了好久</p>
+                    </div>
+                </div>
+                <div class="photo-reflect"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h2>使用说明</h2>
+        <p>• 所有照片在一行中显示，支持横向滚动浏览</p>
+        <p>• 将鼠标悬停在照片上，会看到3D翻转效果</p>
+        <p>• 照片背面显示标题和描述信息</p>
+    </div>
+    
+    <script>
+        // 可以在这里添加JavaScript来实现更复杂的交互
+        document.addEventListener('DOMContentLoaded', function() {
+            const photoItems = document.querySelectorAll('.photo-item');
+            
+            photoItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.zIndex = '10';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.zIndex = '1';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
